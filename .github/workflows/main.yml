@@ -1,0 +1,26 @@
+name: Windows Server 2022 - Screenshot
+
+on:
+  workflow_dispatch:
+
+jobs:
+  screenshot:
+    runs-on: windows-2022
+    
+    steps:
+    - name: Take screenshot
+      shell: pwsh
+      run: |
+        Add-Type -AssemblyName System.Windows.Forms
+        Add-Type -AssemblyName System.Drawing
+        $bounds = [System.Windows.Forms.SystemInformation]::PrimaryMonitorSize
+        $bitmap = New-Object System.Drawing.Bitmap $bounds.Width, $bounds.Height
+        $graphics = [System.Drawing.Graphics]::FromImage($bitmap)
+        $graphics.CopyFromScreen(0, 0, 0, 0, $bounds)
+        $bitmap.Save("desktop.png")
+        
+    - name: Upload screenshot
+      uses: actions/upload-artifact@v4
+      with:
+        name: windows-desktop
+        path: desktop.png
